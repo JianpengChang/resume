@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在线简历编辑器</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: #e8ecf0; color: #333; line-height: 1.5; }
+
+.toolbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: #fff; padding: 10px 20px; box-shadow: 0 2px 8px rgba(0,0,0,.1);
+  display: flex; align-items: center; gap: 12px; justify-content: center;
+}
+.toolbar span { color: #888; font-size: 13px; }
+.toolbar button {
+  padding: 6px 14px; border: none; border-radius: 4px;
+  cursor: pointer; font-size: 13px; transition: .2s;
+}
+.btn-save { background: #4a90d9; color: #fff; }
+.btn-load { background: #5cb85c; color: #fff; }
+.btn-print { background: #f0ad4e; color: #fff; }
+.toolbar button:hover { opacity: .85; }
+
+.resume {
+  width: 210mm; min-height: 297mm; margin: 60px auto 40px;
+  background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,.12);
+  display: grid; grid-template-columns: 240px 1fr;
+  print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+
+.sidebar {
+  background: #2c3e50; color: #ecf0f1; padding: 30px 20px;
+}
+.sidebar h1 { font-size: 22px; text-align: center; margin-bottom: 4px; }
+.sidebar .subtitle { text-align: center; font-size: 13px; color: #bdc3c7; margin-bottom: 24px; }
+.sidebar h3 { font-size: 14px; border-bottom: 1px solid #4a6278; padding-bottom: 6px; margin: 18px 0 10px; color: #ecf0f1; }
+.sidebar ul { list-style: none; font-size: 13px; }
+.sidebar ul li { margin-bottom: 6px; }
+.sidebar a { color: #5dade2; text-decoration: none; font-size: 12px; word-break: break-all; }
+
+.main { padding: 30px 30px 30px 28px; }
+.main h2 {
+  font-size: 16px; color: #2c3e50; border-left: 4px solid #4a90d9;
+  padding-left: 10px; margin: 22px 0 12px;
+}
+.main h2:first-child { margin-top: 0; }
+
+.section-item { margin-bottom: 14px; padding-left: 4px; }
+.section-item .time { font-size: 13px; color: #777; }
+.section-item .title { font-weight: bold; font-size: 14px; }
+.section-item .desc { font-size: 13px; color: #555; margin-top: 4px; }
+
+.intent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 16px; font-size: 13px; }
+.intent-grid span:first-child { font-weight: bold; }
+
+.add-btn {
+  display: inline-block; font-size: 12px; color: #4a90d9; cursor: pointer;
+  margin-left: 8px; user-select: none;
+}
+.add-btn:hover { text-decoration: underline; }
+
+[contenteditable]:focus { outline: 2px dashed #4a90d9; outline-offset: 2px; border-radius: 2px; }
+
+@media print {
+  body { background: #fff; }
+  .toolbar { display: none; }
+  .resume { margin: 0; box-shadow: none; width: 100%; }
+  .add-btn { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span>点击任意文字即可编辑</span>
+  <button class="btn-save" onclick="saveDraft()">💾 保存草稿</button>
+  <button class="btn-load" onclick="loadDraft()">📂 加载草稿</button>
+  <button class="btn-print" onclick="window.print()">🖨️ 打印/导出PDF</button>
+</div>
+
+<div class="resume" id="resume">
+  <div class="sidebar">
+    <h1 contenteditable>你的姓名</h1>
+    <p class="subtitle" contenteditable>一句话介绍自己</p>
+
+    <h3>基本信息</h3>
+    <ul>
+      <li contenteditable>👤 男</li>
+      <li contenteditable>🎂 XX岁</li>
+      <li contenteditable>🎓 本科</li>
+      <li contenteditable>🏠 城市</li>
+      <li contenteditable>💼 X年经验</li>
+      <li contenteditable>📱 手机号码</li>
+      <li contenteditable>📧 邮箱地址</li>
+    </ul>
+
+    <h3>个人技能</h3>
+    <ul>
+      <li contenteditable>• 技能1</li>
+      <li contenteditable>• 技能2</li>
+      <li contenteditable>• 技能3</li>
+      <li contenteditable>• 技能4</li>
+      <li contenteditable>• 技能5</li>
+      <li contenteditable>• 技能6</li>
+    </ul>
+
+    <h3>链接</h3>
+    <ul>
+      <li><a href="#" contenteditable>GitHub: https://github.com/yourname</a></li>
+      <li><a href="#" contenteditable>Blog: https://yourblog.com</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <h2>求职意向</h2>
+    <div class="intent-grid">
+      <span contenteditable>目标职位</span>
+      <span contenteditable>期望城市</span>
+      <span contenteditable>到岗时间</span>
+    </div>
+
+    <h2>教育背景</h2>
+    <div class="section-item">
+      <div class="time" contenteditable>20XX.09 - 20XX.06</div>
+      <div class="title" contenteditable>学校名称</div>
+      <div class="desc" contenteditable>专业 / 学历</div>
+    </div>
+
+    <h2>工作经历 <span class="add-btn" onclick="addSection(this)">+ 添加</span></h2>
+    <div class="section-item">
+      <div class="time" contenteditable>20XX.XX - 至今</div>
+      <div class="title" contenteditable>公司名称 — 职位名称</div>
+      <div class="desc" contenteditable>工作描述：主要负责...</div>
+    </div>
+
+    <h2>项目经验 <span class="add-btn" onclick="addSection(this)">+ 添加</span></h2>
+    <div class="section-item">
+      <div class="time" contenteditable>20XX.XX - 20XX.XX</div>
+      <div class="title" contenteditable>项目名称 — 角色</div>
+      <div class="desc" contenteditable>项目描述：...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function saveDraft() {
+  localStorage.setItem('resume_draft', document.getElementById('resume').innerHTML);
+  alert('草稿已保存！');
+}
+function loadDraft() {
+  const d = localStorage.getItem('resume_draft');
+  if (d) { document.getElementById('resume').innerHTML = d; alert('草稿已加载！'); }
+  else { alert('暂无草稿'); }
+}
+function addSection(btn) {
+  const item = document.createElement('div');
+  item.className = 'section-item';
+  item.innerHTML = '<div class="time" contenteditable>20XX.XX - 20XX.XX</div><div class="title" contenteditable>名称</div><div class="desc" contenteditable>描述...</div>';
+  btn.closest('h2').insertAdjacentElement('afterend', item);
+}
+</script>
+</body>
+</html>
